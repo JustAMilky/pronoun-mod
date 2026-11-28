@@ -5,7 +5,8 @@
   "refmap": "mixin.refmap.json",
   "mixins": [
     "PlayerListMixin",
-    "ClientboundPlayerInfoUpdatePacketAccessor"
+    "ClientboundPlayerInfoUpdatePacketAccessor",
+    "ServerPlayerInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
