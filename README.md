@@ -4,7 +4,7 @@ Server-side Minecraft mod that allows players to display their pronouns next to 
 ![Pronoun display in the tab list](images/tab-list-pronoun-mod.png)
 
 ## Commands
-Pronoun Mod uses the `/pronoun` command for all player interaction.
+Pronoun Mod uses the `/pronouns` command for all player interaction.
 
 
 ### set
