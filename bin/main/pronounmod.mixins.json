@@ -6,7 +6,8 @@
   "mixins": [
     "PlayerListMixin",
     "ClientboundPlayerInfoUpdatePacketAccessor",
-    "ServerPlayerInvoker"
+    "ServerPlayerInvoker",
+    "ServerCommonPacketListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
