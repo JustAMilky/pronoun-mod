@@ -37,8 +37,8 @@ Available to permission level 1 and above. Moderator tool to clear any player's 
 - Pronoun display in the tab menu
 - Commands to manage pronoun display
 - Moderator tools to manage any player's pronoun display
+- Pronoun display in chat
 
 ### Planned
-- Pronoun display in chat
 - Pronoun display in name tags
 - Player settings to locally disable certain pronoun displays
