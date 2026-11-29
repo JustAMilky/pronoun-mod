@@ -27,9 +27,7 @@ public class PronounCommand {
 
         var playerList = server.getPlayerList();
 
-        for (ServerPlayer recipient : playerList.getPlayers()) {
-            PacketSender.sendPlayerInfo(recipient.connection, packet, playerList);
-        }
+        playerList.broadcastAll(packet);
     }
 
     private static void clearPronouns(
@@ -46,9 +44,7 @@ public class PronounCommand {
 
         var playerList = server.getPlayerList();
 
-        for (ServerPlayer recipient : playerList.getPlayers()) {
-            PacketSender.sendPlayerInfo(recipient.connection, packet, playerList);
-        }
+        playerList.broadcastAll(packet);
     }
 
     public static void register(RegisterCommandsEvent event) {

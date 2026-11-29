@@ -8,6 +8,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.scores.PlayerTeam;
@@ -22,11 +24,6 @@ public class PacketSender {
         Packet<?> packet,
         PlayerList playerList
     ) {
-        LOGGER.info(
-            "[Pronoun Mod Send Handler] Packet: {}",
-            packet.getClass().getName()
-        );
-
         if (
             packet instanceof ClientboundPlayerInfoUpdatePacket playerInfoPacket
         ) {
@@ -40,7 +37,7 @@ public class PacketSender {
 
                 String pronouns = pronounData.getPronouns(e.profileId());
 
-                if (pronouns == null || pronouns.isBlank()) {
+                if (pronouns == null || pronouns.isEmpty()) {
                     continue;
                 }
 
@@ -66,6 +63,13 @@ public class PacketSender {
                             .withStyle(ChatFormatting.ITALIC)
                     );
 
+                LOGGER.info(
+                    "[Pronoun Mod Send Handler] Player: {}, displayName: {}, team: {}",
+                    e.profile().getName(),
+                    displayName.getString(),
+                    team
+                );
+
                 entries.set(
                     i,
                     new ClientboundPlayerInfoUpdatePacket.Entry(
@@ -78,8 +82,6 @@ public class PacketSender {
                         e.chatSession()
                     )
                 );
-
-                LOGGER.info("[Pronoun Mod] Entry: {}", e);
             }
 
             ClientboundPlayerInfoUpdatePacket newPacket =
@@ -94,6 +96,26 @@ public class PacketSender {
 
             connection.send(newPacket);
             return;
+        } else if (
+            packet instanceof ClientboundSetPlayerTeamPacket setPlayerTeamPacket
+        ) {
+            for (var teamUpdatePlayerName : setPlayerTeamPacket.getPlayers()) {
+                ServerPlayer player = playerList.getPlayerByName(teamUpdatePlayerName);
+
+                if (player == null) {
+                    continue;
+                }
+
+                ClientboundPlayerInfoUpdatePacket newPacket =
+                    new ClientboundPlayerInfoUpdatePacket(
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME,
+                        player
+                    );
+
+                for (var p : playerList.getPlayers()) {
+                    PacketSender.sendPlayerInfo(p.connection, newPacket, playerList);
+                }
+            }
         }
 
         connection.send(packet);
