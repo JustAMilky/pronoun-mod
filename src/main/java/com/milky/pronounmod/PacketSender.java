@@ -27,61 +27,70 @@ public class PacketSender {
         if (
             packet instanceof ClientboundPlayerInfoUpdatePacket playerInfoPacket
         ) {
-            PronounData pronounData = PronounData.get(playerList.getServer());
+            var server = playerList.getServer();
+            PronounDisplaySettings displaySettings = PronounDisplaySettings.get(server);
+
+            PronounDisplaySettings.DisplayConfig displayConfig = displaySettings.getDisplayConfig(connection.player.getUUID());
 
             List<ClientboundPlayerInfoUpdatePacket.Entry> entries =
                 new ArrayList<>(playerInfoPacket.entries());
 
-            for (int i = 0; i < entries.size(); i++) {
-                var e = entries.get(i);
+            if (displayConfig.showInTabList) {
+                PronounData pronounData = PronounData.get(server);
 
-                String pronouns = pronounData.getPronouns(e.profileId());
+                for (int i = 0; i < entries.size(); i++) {
+                    var e = entries.get(i);
 
-                if (pronouns == null || pronouns.isEmpty()) {
-                    continue;
-                }
+                    String pronouns = null;
 
-                Component name =
-                    e.displayName() != null
-                        ? e.displayName()
-                        : Component.literal(e.profile().getName());
+                    pronouns = pronounData.getPronouns(e.profileId());
 
-                PlayerTeam team = playerList
-                    .getServer()
-                    .getScoreboard()
-                    .getPlayersTeam(e.profile().getName());
+                    if (pronouns == null || pronouns.isEmpty()) {
+                        continue;
+                    }
 
-                if (team != null) {
-                    name = PlayerTeam.formatNameForTeam(team, name);
-                }
+                    Component name =
+                        e.displayName() != null
+                            ? e.displayName()
+                            : Component.literal(e.profile().getName());
 
-                Component displayName = Component.empty()
-                    .append(name)
-                    .append(
-                        Component.literal(" (" + pronouns + ")")
-                            .withStyle(ChatFormatting.GRAY)
-                            .withStyle(ChatFormatting.ITALIC)
+                    PlayerTeam team = playerList
+                        .getServer()
+                        .getScoreboard()
+                        .getPlayersTeam(e.profile().getName());
+
+                    if (team != null) {
+                        name = PlayerTeam.formatNameForTeam(team, name);
+                    }
+
+                    Component displayName = Component.empty()
+                        .append(name)
+                        .append(
+                            Component.literal(" (" + pronouns + ")")
+                                .withStyle(ChatFormatting.GRAY)
+                                .withStyle(ChatFormatting.ITALIC)
+                        );
+
+                    LOGGER.info(
+                        "[Pronoun Mod Send Handler] Player: {}, displayName: {}, team: {}",
+                        e.profile().getName(),
+                        displayName.getString(),
+                        team
                     );
 
-                LOGGER.info(
-                    "[Pronoun Mod Send Handler] Player: {}, displayName: {}, team: {}",
-                    e.profile().getName(),
-                    displayName.getString(),
-                    team
-                );
-
-                entries.set(
-                    i,
-                    new ClientboundPlayerInfoUpdatePacket.Entry(
-                        e.profileId(),
-                        e.profile(),
-                        e.listed(),
-                        e.latency(),
-                        e.gameMode(),
-                        displayName,
-                        e.chatSession()
-                    )
-                );
+                    entries.set(
+                        i,
+                        new ClientboundPlayerInfoUpdatePacket.Entry(
+                            e.profileId(),
+                            e.profile(),
+                            e.listed(),
+                            e.latency(),
+                            e.gameMode(),
+                            displayName,
+                            e.chatSession()
+                        )
+                    );
+                }
             }
 
             ClientboundPlayerInfoUpdatePacket newPacket =
@@ -100,7 +109,9 @@ public class PacketSender {
             packet instanceof ClientboundSetPlayerTeamPacket setPlayerTeamPacket
         ) {
             for (var teamUpdatePlayerName : setPlayerTeamPacket.getPlayers()) {
-                ServerPlayer player = playerList.getPlayerByName(teamUpdatePlayerName);
+                ServerPlayer player = playerList.getPlayerByName(
+                    teamUpdatePlayerName
+                );
 
                 if (player == null) {
                     continue;
@@ -113,7 +124,11 @@ public class PacketSender {
                     );
 
                 for (var p : playerList.getPlayers()) {
-                    PacketSender.sendPlayerInfo(p.connection, newPacket, playerList);
+                    PacketSender.sendPlayerInfo(
+                        p.connection,
+                        newPacket,
+                        playerList
+                    );
                 }
             }
         }

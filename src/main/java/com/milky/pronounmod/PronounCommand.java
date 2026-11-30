@@ -1,7 +1,11 @@
 package com.milky.pronounmod;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.EnumSet;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -45,6 +49,54 @@ public class PronounCommand {
         var playerList = server.getPlayerList();
 
         playerList.broadcastAll(packet);
+    }
+
+    private static void setShowInTabList(
+        CommandContext<CommandSourceStack> context,
+        boolean showInTabList
+    ) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var playerUUID = player.getUUID();
+        var server = context.getSource().getServer();
+        var playerList = server.getPlayerList();
+
+        PronounDisplaySettings displaySettings = PronounDisplaySettings.get(
+            context.getSource().getServer()
+        );
+
+        PronounDisplaySettings.DisplayConfig displayConfig =
+            displaySettings.getDisplayConfig(playerUUID);
+
+        displayConfig.showInTabList = showInTabList;
+
+        player.connection.send(
+            new ClientboundPlayerInfoUpdatePacket(
+                EnumSet.of(
+                    ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME
+                ),
+                playerList.getPlayers()
+            )
+        );
+
+        displaySettings.setDisplayConfig(playerUUID, displayConfig);
+    }
+
+    private static void setShowInChat(
+        CommandContext<CommandSourceStack> context,
+        boolean showInChat
+    ) throws CommandSyntaxException {
+        var playerUUID = context.getSource().getPlayerOrException().getUUID();
+
+        PronounDisplaySettings displaySettings = PronounDisplaySettings.get(
+            context.getSource().getServer()
+        );
+
+        PronounDisplaySettings.DisplayConfig displayConfig =
+            displaySettings.getDisplayConfig(playerUUID);
+
+        displayConfig.showInChat = showInChat;
+
+        displaySettings.setDisplayConfig(playerUUID, displayConfig);
     }
 
     public static void register(RegisterCommandsEvent event) {
@@ -199,6 +251,108 @@ public class PronounCommand {
                                         false
                                     );
 
+                                return 1;
+                            })
+                        )
+                )
+                .then(
+                    Commands.literal("show")
+                        .then(
+                            Commands.literal("tablist").executes(context -> {
+                                setShowInTabList(context, true);
+
+                                context
+                                    .getSource()
+                                    .sendSuccess(
+                                        () ->
+                                            Component.literal(
+                                                "[Pronoun Mod] Tab list pronoun displays shown."
+                                            ).withStyle(ChatFormatting.AQUA),
+                                        false
+                                    );
+                                return 1;
+                            })
+                        )
+                        .then(
+                            Commands.literal("chat").executes(context -> {
+                                setShowInChat(context, true);
+                                context
+                                    .getSource()
+                                    .sendSuccess(
+                                        () ->
+                                            Component.literal(
+                                                "[Pronoun Mod] Chat pronoun displays shown."
+                                            ).withStyle(ChatFormatting.AQUA),
+                                        false
+                                    );
+                                return 1;
+                            })
+                        )
+                        .then(
+                            Commands.literal("all").executes(context -> {
+                                setShowInTabList(context, true);
+                                setShowInChat(context, true);
+
+                                context
+                                    .getSource()
+                                    .sendSuccess(
+                                        () ->
+                                            Component.literal(
+                                                "[Pronoun Mod] All pronoun displays shown."
+                                            ).withStyle(ChatFormatting.AQUA),
+                                        false
+                                    );
+                                return 1;
+                            })
+                        )
+                )
+                .then(
+                    Commands.literal("hide")
+                        .then(
+                            Commands.literal("tablist").executes(context -> {
+                                setShowInTabList(context, false);
+
+                                context
+                                    .getSource()
+                                    .sendSuccess(
+                                        () ->
+                                            Component.literal(
+                                                "[Pronoun Mod] Tab list pronoun displays hidden."
+                                            ).withStyle(ChatFormatting.AQUA),
+                                        false
+                                    );
+                                return 1;
+                            })
+                        )
+                        .then(
+                            Commands.literal("chat").executes(context -> {
+                                setShowInChat(context, false);
+                                context
+                                    .getSource()
+                                    .sendSuccess(
+                                        () ->
+                                            Component.literal(
+                                                "[Pronoun Mod] Chat pronoun displays hidden."
+                                            ).withStyle(ChatFormatting.AQUA),
+                                        false
+                                    );
+                                return 1;
+                            })
+                        )
+                        .then(
+                            Commands.literal("all").executes(context -> {
+                                setShowInTabList(context, false);
+                                setShowInChat(context, false);
+
+                                context
+                                    .getSource()
+                                    .sendSuccess(
+                                        () ->
+                                            Component.literal(
+                                                "[Pronoun Mod] All pronoun displays hidden."
+                                            ).withStyle(ChatFormatting.AQUA),
+                                        false
+                                    );
                                 return 1;
                             })
                         )
