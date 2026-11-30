@@ -4,6 +4,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.EnumSet;
+import java.util.List;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -107,7 +109,39 @@ public class PronounCommand {
                         Commands.argument(
                             "pronouns",
                             StringArgumentType.greedyString()
-                        ).executes(context -> {
+                        ).suggests((context, builder) -> {
+                            List<String> presets = List.of(
+                                "he/him",
+                                "she/her",
+                                "they/them",
+                                "he/they",
+                                "she/they",
+                                "they/he",
+                                "they/she",
+                                "it/its",
+                                "any",
+                                "none",
+                                "xe/xem",
+                                "ze/zir",
+                                "ze/hir",
+                                "ey/em",
+                                "fae/faer",
+                                "per/per",
+                                "ve/ver",
+                                "ae/aer",
+                                "thon/thons"
+                            );
+
+                            String remaining = builder.getRemaining();
+
+                            for (String preset : presets) {
+                                if (preset.startsWith(remaining)) {
+                                    builder.suggest(preset);
+                                }
+                            }
+
+                            return builder.buildFuture();
+                        }).executes(context -> {
                             String newPronouns = StringArgumentType.getString(
                                 context,
                                 "pronouns"
