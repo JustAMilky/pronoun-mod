@@ -134,6 +134,10 @@ public class PronounCommand {
 
                             String remaining = builder.getRemaining();
 
+                            if (remaining == null || remaining.isBlank()) {
+                                return builder.buildFuture();
+                            }
+
                             for (String preset : presets) {
                                 if (preset.startsWith(remaining)) {
                                     builder.suggest(preset);
