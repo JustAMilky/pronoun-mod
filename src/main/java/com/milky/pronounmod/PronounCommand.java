@@ -48,58 +48,123 @@ public class PronounCommand {
     }
 
     public static void register(RegisterCommandsEvent event) {
-        event.getDispatcher().register(
-            Commands.literal("pronouns")
-                .then(
-                    Commands.literal("set").then(
-                        Commands.argument(
-                            "pronouns",
-                            StringArgumentType.greedyString()
-                        ).executes(context -> {
-                            String newPronouns = StringArgumentType.getString(
-                                context,
-                                "pronouns"
+        var setLiteral = Commands.literal("set").then(
+            Commands.argument(
+                "pronouns",
+                StringArgumentType.greedyString()
+            ).executes(context -> {
+                String newPronouns = StringArgumentType.getString(
+                    context,
+                    "pronouns"
+                );
+
+                var maxLength = ServerConfig.CONFIG.maxEntryLength.get();
+
+                if (newPronouns.length() > maxLength) {
+                    context
+                        .getSource()
+                        .sendFailure(
+                            Component.literal(
+                                "[Pronoun Mod] Pronouns must be " +
+                                    maxLength +
+                                    " characters or less."
+                            ).withStyle(ChatFormatting.AQUA)
+                        );
+                    return 0;
+                }
+
+                var player = context.getSource().getPlayerOrException();
+
+                setPronouns(
+                    newPronouns,
+                    context.getSource().getServer(),
+                    player
+                );
+
+                context
+                    .getSource()
+                    .sendSuccess(
+                        () ->
+                            Component.literal(
+                                "[Pronoun Mod] Your pronouns are now: " +
+                                    newPronouns
+                            ).withStyle(ChatFormatting.AQUA),
+                        false
+                    );
+
+                return 1;
+            })
+        );
+
+        var clearLiteral = Commands.literal("clear").executes(context -> {
+            var player = context.getSource().getPlayerOrException();
+
+            clearPronouns(context.getSource().getServer(), player);
+
+            context
+                .getSource()
+                .sendSuccess(
+                    () ->
+                        Component.literal(
+                            "[Pronoun Mod] Your pronouns have been cleared."
+                        ).withStyle(ChatFormatting.AQUA),
+                    false
+                );
+
+            return 1;
+        });
+
+        var setotherLiteral = Commands.literal("setother")
+            .requires(source -> source.hasPermission(1))
+            .then(
+                Commands.argument("player", EntityArgument.player()).then(
+                    Commands.argument(
+                        "pronouns",
+                        StringArgumentType.greedyString()
+                    ).executes(context -> {
+                        String newPronouns = StringArgumentType.getString(
+                            context,
+                            "pronouns"
+                        );
+
+                        var player = EntityArgument.getPlayer(
+                            context,
+                            "player"
+                        );
+
+                        setPronouns(
+                            newPronouns,
+                            context.getSource().getServer(),
+                            player
+                        );
+
+                        context
+                            .getSource()
+                            .sendSuccess(
+                                () ->
+                                    Component.literal(
+                                        "[Pronoun Mod] " +
+                                            player.getName().getString() +
+                                            "'s pronouns are now: " +
+                                            newPronouns
+                                    ).withStyle(ChatFormatting.AQUA),
+                                false
                             );
 
-                            if (newPronouns.length() > 11) {
-                                context
-                                    .getSource()
-                                    .sendFailure(
-                                        Component.literal(
-                                            "[Pronoun Mod] Pronouns must be 11 characters or less."
-                                        ).withStyle(ChatFormatting.AQUA)
-                                    );
-                                return 0;
-                            }
-
-                            var player = context
-                                .getSource()
-                                .getPlayerOrException();
-
-                            setPronouns(
-                                newPronouns,
-                                context.getSource().getServer(),
-                                player
-                            );
-
-                            context
-                                .getSource()
-                                .sendSuccess(
-                                    () ->
-                                        Component.literal(
-                                            "[Pronoun Mod] Your pronouns are now: " +
-                                                newPronouns
-                                        ).withStyle(ChatFormatting.AQUA),
-                                    false
-                                );
-
-                            return 1;
-                        })
-                    )
+                        return 1;
+                    })
                 )
-                .then(
-                    Commands.literal("clear").executes(context -> {
-                        var player = context.getSource().getPlayerOrException();
+            );
+
+        var clearotherLiteral = Commands.literal("clearother")
+            .requires(source -> source.hasPermission(1))
+            .then(
+                Commands.argument("player", EntityArgument.player()).executes(
+                    context -> {
+                        var player = EntityArgument.getPlayer(
+                            context,
+                            "player"
+                        );
 
                         clearPronouns(context.getSource().getServer(), player);
 
@@ -108,101 +173,26 @@ public class PronounCommand {
                             .sendSuccess(
                                 () ->
                                     Component.literal(
-                                        "[Pronoun Mod] Your pronouns have been cleared."
+                                        "[Pronoun Mod] " +
+                                            player.getName().getString() +
+                                            "'s pronouns have been cleared."
                                     ).withStyle(ChatFormatting.AQUA),
                                 false
                             );
 
                         return 1;
-                    })
+                    }
                 )
-                .then(
-                    Commands.literal("setother")
-                        .requires(source -> source.hasPermission(1))
-                        .then(
-                            Commands.argument(
-                                "player",
-                                EntityArgument.player()
-                            ).then(
-                                Commands.argument(
-                                    "pronouns",
-                                    StringArgumentType.greedyString()
-                                ).executes(context -> {
-                                    String newPronouns =
-                                        StringArgumentType.getString(
-                                            context,
-                                            "pronouns"
-                                        );
+            );
 
-                                    var player = EntityArgument.getPlayer(
-                                        context,
-                                        "player"
-                                    );
-
-                                    setPronouns(
-                                        newPronouns,
-                                        context.getSource().getServer(),
-                                        player
-                                    );
-
-                                    context
-                                        .getSource()
-                                        .sendSuccess(
-                                            () ->
-                                                Component.literal(
-                                                    "[Pronoun Mod] " +
-                                                        player
-                                                            .getName()
-                                                            .getString() +
-                                                        "'s pronouns are now: " +
-                                                        newPronouns
-                                                ).withStyle(
-                                                    ChatFormatting.AQUA
-                                                ),
-                                            false
-                                        );
-
-                                    return 1;
-                                })
-                            )
-                        )
-                )
-                .then(
-                    Commands.literal("clearother")
-                        .requires(source -> source.hasPermission(1))
-                        .then(
-                            Commands.argument(
-                                "player",
-                                EntityArgument.player()
-                            ).executes(context -> {
-                                var player = EntityArgument.getPlayer(
-                                    context,
-                                    "player"
-                                );
-
-                                clearPronouns(
-                                    context.getSource().getServer(),
-                                    player
-                                );
-
-                                context
-                                    .getSource()
-                                    .sendSuccess(
-                                        () ->
-                                            Component.literal(
-                                                "[Pronoun Mod] " +
-                                                    player
-                                                        .getName()
-                                                        .getString() +
-                                                    "'s pronouns have been cleared."
-                                            ).withStyle(ChatFormatting.AQUA),
-                                        false
-                                    );
-
-                                return 1;
-                            })
-                        )
-                )
-        );
+        event
+            .getDispatcher()
+            .register(
+                Commands.literal("pronouns")
+                    .then(setLiteral)
+                    .then(clearLiteral)
+                    .then(setotherLiteral)
+                    .then(clearotherLiteral)
+            );
     }
 }
