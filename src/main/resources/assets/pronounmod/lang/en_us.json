@@ -1,1 +1,6 @@
-{"pronounmod.config.char_limit": "Character Limit"}
+{
+  "pronounmod.config.max_entry_length": "Character Limit",
+  "pronounmod.config.custom_entry_allowed": "Allow Custom Entries",
+  "pronounmod.config.subjective_whitelist": "Subjective Whitelist",
+  "pronounmod.config.objective_whitelist": "Objective Whitelist"
+}
