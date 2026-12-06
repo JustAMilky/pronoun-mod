@@ -39,7 +39,7 @@ public class ServerConfig {
 
         customEntryAllowed = builder
             .comment(
-                "If true, will allow people to insert anything as a pronoun. Set false to force users to input their pronouns in an objective/subjective format. Enabling this also ignores the whitelists."
+                "If true, will allow people to insert anything as a pronoun. Set false to allow users to input their pronouns in an objective/subjective format. Enabling this also ignores the whitelists. Will not take effect until server restart."
             )
             .translation("pronounmod.config.custom_entry_allowed")
             .define("custom_entry_allowed", false);

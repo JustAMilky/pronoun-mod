@@ -51,56 +51,220 @@ public class PronounCommand {
         event.getDispatcher().register(
             Commands.literal("pronouns")
                 .then(
-                    Commands.literal("set").then(
-                        Commands.argument(
-                            "pronouns",
-                            StringArgumentType.greedyString()
-                        ).executes(context -> {
-                            String newPronouns = StringArgumentType.getString(
-                                context,
-                                "pronouns"
-                            );
+                    Commands.literal("set")
+                        .then(
+                            Commands.argument(
+                                "pronouns",
+                                StringArgumentType.greedyString()
+                            )
+                                .requires(source ->
+                                    ServerConfig.CONFIG.customEntryAllowed.get()
+                                )
+                                .executes(context -> {
+                                    String newPronouns =
+                                        StringArgumentType.getString(
+                                            context,
+                                            "pronouns"
+                                        );
 
-                            var maxLength =
-                                ServerConfig.CONFIG.maxEntryLength.get();
+                                    var maxLength =
+                                        ServerConfig.CONFIG.maxEntryLength.get();
 
-                            if (newPronouns.length() > maxLength) {
-                                context
-                                    .getSource()
-                                    .sendFailure(
-                                        Component.literal(
-                                            "[Pronoun Mod] Pronouns must be " +
-                                                maxLength +
-                                                " characters or less."
-                                        ).withStyle(ChatFormatting.AQUA)
+                                    if (newPronouns.length() > maxLength) {
+                                        context
+                                            .getSource()
+                                            .sendFailure(
+                                                Component.literal(
+                                                    "[Pronoun Mod] Pronouns must be " +
+                                                        maxLength +
+                                                        " characters or less."
+                                                ).withStyle(ChatFormatting.AQUA)
+                                            );
+                                        return 0;
+                                    }
+
+                                    var player = context
+                                        .getSource()
+                                        .getPlayerOrException();
+
+                                    setPronouns(
+                                        newPronouns,
+                                        context.getSource().getServer(),
+                                        player
                                     );
-                                return 0;
-                            }
 
-                            var player = context
-                                .getSource()
-                                .getPlayerOrException();
+                                    context
+                                        .getSource()
+                                        .sendSuccess(
+                                            () ->
+                                                Component.literal(
+                                                    "[Pronoun Mod] Your pronouns are now: " +
+                                                        newPronouns
+                                                ).withStyle(
+                                                    ChatFormatting.AQUA
+                                                ),
+                                            false
+                                        );
 
-                            setPronouns(
-                                newPronouns,
-                                context.getSource().getServer(),
-                                player
-                            );
+                                    return 1;
+                                })
+                        )
+                        .then(
+                            Commands.argument(
+                                "subjective",
+                                StringArgumentType.word()
+                            )
 
-                            context
-                                .getSource()
-                                .sendSuccess(
-                                    () ->
-                                        Component.literal(
-                                            "[Pronoun Mod] Your pronouns are now: " +
-                                                newPronouns
-                                        ).withStyle(ChatFormatting.AQUA),
-                                    false
-                                );
+                                .suggests((context, builder) -> {
+                                    var presets =
+                                        ServerConfig.CONFIG.subjectiveWhitelist.get();
+                                    String remainingSubjective =
+                                        builder.getRemaining();
+                                    for (String preset : presets) {
+                                        if (
+                                            preset.startsWith(
+                                                remainingSubjective
+                                            ) ||
+                                            preset.isBlank()
+                                        ) {
+                                            builder.suggest(preset);
+                                        }
+                                    }
+                                    return builder.buildFuture();
+                                })
+                                .requires(
+                                    source ->
+                                        !ServerConfig.CONFIG.customEntryAllowed.get()
+                                )
+                                .executes(context -> {
+                                    String subjective =
+                                        StringArgumentType.getString(
+                                            context,
+                                            "subjective"
+                                        );
 
-                            return 1;
-                        })
-                    )
+                                    if (
+                                        !ServerConfig.CONFIG.subjectiveWhitelist
+                                            .get()
+                                            .contains(subjective)
+                                    ) {
+                                        context
+                                            .getSource()
+                                            .sendFailure(
+                                                Component.literal(
+                                                    "[Pronoun Mod] The pronoun you typed was not whitelisted. Refer to the suggestions to see what you can and can't enter."
+                                                ).withStyle(ChatFormatting.AQUA)
+                                            );
+                                        return 0;
+                                    }
+
+                                    var player = context
+                                        .getSource()
+                                        .getPlayerOrException();
+
+                                    setPronouns(
+                                        subjective,
+                                        context.getSource().getServer(),
+                                        player
+                                    );
+
+                                    context
+                                        .getSource()
+                                        .sendSuccess(
+                                            () ->
+                                                Component.literal(
+                                                    "[Pronoun Mod] Your pronouns are now: " +
+                                                        subjective
+                                                ).withStyle(
+                                                    ChatFormatting.AQUA
+                                                ),
+                                            false
+                                        );
+
+                                    return 1;
+                                })
+                                .then(
+                                    Commands.argument(
+                                        "objective",
+                                        StringArgumentType.word()
+                                    )
+                                        .suggests((context, builder) -> {
+                                            var presets =
+                                                ServerConfig.CONFIG.objectiveWhitelist.get();
+                                            String remainingObjective =
+                                                builder.getRemaining();
+                                            for (String preset : presets) {
+                                                if (
+                                                    preset.startsWith(
+                                                        remainingObjective
+                                                    ) ||
+                                                    preset.isBlank()
+                                                ) {
+                                                    builder.suggest(preset);
+                                                }
+                                            }
+                                            return builder.buildFuture();
+                                        })
+                                        .executes(context -> {
+                                            String subjective =
+                                                StringArgumentType.getString(
+                                                    context,
+                                                    "subjective"
+                                                );
+
+                                            String objective =
+                                                StringArgumentType.getString(
+                                                    context,
+                                                    "objective"
+                                                );
+
+                                            if (
+                                                !ServerConfig.CONFIG.subjectiveWhitelist
+                                                    .get()
+                                                    .contains(subjective) ||
+                                                !ServerConfig.CONFIG.objectiveWhitelist
+                                                    .get()
+                                                    .contains(objective)
+                                            ) {
+                                                context
+                                                    .getSource()
+                                                    .sendFailure(
+                                                        Component.literal(
+                                                            "[Pronoun Mod] One or both of the pronouns you typed were not whitelisted. Refer to the suggestions to see what you can and can't enter."
+                                                        ).withStyle(
+                                                            ChatFormatting.AQUA
+                                                        )
+                                                    );
+                                                return 0;
+                                            }
+                                            var player = context
+                                                .getSource()
+                                                .getPlayerOrException();
+
+                                            setPronouns(
+                                                subjective + "/" + objective,
+                                                context.getSource().getServer(),
+                                                player
+                                            );
+
+                                            context
+                                                .getSource()
+                                                .sendSuccess(
+                                                    () ->
+                                                        Component.literal(
+                                                            "[Pronoun Mod] Your pronouns are now: " +
+                                                                subjective +
+                                                                "/" +
+                                                                objective
+                                                        ).withStyle(
+                                                            ChatFormatting.AQUA
+                                                        ),
+                                                    false
+                                                );
+                                            return 1;
+                                        })
+                                )
+                        )
                 )
                 .then(
                     Commands.literal("clear").executes(context -> {
