@@ -32,14 +32,14 @@ public class ServerConfig {
     private ServerConfig(ModConfigSpec.Builder builder) {
         maxEntryLength = builder
             .comment(
-                "Maximum amount of characters in set of pronouns defined by a player."
+                "Maximum amount of characters allowed in entered pronouns when Custom Entry Allowed is true."
             )
             .translation("pronounmod.config.max_entry_length")
             .define("max_entry_length", 11);
 
         customEntryAllowed = builder
             .comment(
-                "If true, will allow people to insert anything as a pronoun. Set false to allow users to input their pronouns in an objective/subjective format. Enabling this also ignores the whitelists. Will not take effect until server restart."
+                "If true, allows users to enter anything as a pronoun. If false, allows users to input their pronouns in an objective/subjective format. Will not take effect until server restart."
             )
             .translation("pronounmod.config.custom_entry_allowed")
             .define("custom_entry_allowed", false);

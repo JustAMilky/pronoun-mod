@@ -5,7 +5,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.EnumSet;
 import java.util.List;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -206,7 +205,7 @@ public class PronounCommand {
                                             .getSource()
                                             .sendFailure(
                                                 Component.literal(
-                                                    "[Pronoun Mod] The pronoun you typed was not whitelisted. Refer to the suggestions to see what you can and can't enter."
+                                                    "[Pronoun Mod] The pronoun you entered are not allowed. Please enter one of the allowed suggestions."
                                                 ).withStyle(ChatFormatting.AQUA)
                                             );
                                         return 0;
@@ -284,7 +283,7 @@ public class PronounCommand {
                                                     .getSource()
                                                     .sendFailure(
                                                         Component.literal(
-                                                            "[Pronoun Mod] One or both of the pronouns you typed were not whitelisted. Refer to the suggestions to see what you can and can't enter."
+                                                            "[Pronoun Mod] The pronouns you entered are not allowed. Please enter one of the allowed suggestions."
                                                         ).withStyle(
                                                             ChatFormatting.AQUA
                                                         )
