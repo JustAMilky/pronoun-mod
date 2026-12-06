@@ -1,6 +1,7 @@
 package com.milky.pronounmod.mixin;
 
 import com.milky.pronounmod.PronounData;
+import com.milky.pronounmod.PronounDisplaySettings;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ChatType;
@@ -36,12 +37,20 @@ public class PlayerListMixin {
         if (accepts) {
             String pronouns = null;
 
-            if (message instanceof OutgoingChatMessage.Player playerMessage) {
-                UUID senderUUID = playerMessage.message().sender();
+            MinecraftServer server = ((PlayerList) (Object) this).getServer();
 
-                MinecraftServer server = (
-                    (PlayerList) (Object) this
-                ).getServer();
+            PronounDisplaySettings pronounDisplaySettings =
+                PronounDisplaySettings.get(server);
+
+            PronounDisplaySettings.DisplayConfig displayConfig = pronounDisplaySettings.getDisplayConfig(
+                recipient.getUUID()
+            );
+
+            if (
+                message instanceof OutgoingChatMessage.Player playerMessage &&
+                displayConfig.showInChat
+            ) {
+                UUID senderUUID = playerMessage.message().sender();
 
                 pronouns = PronounData.get(server).getPronouns(senderUUID);
             }
