@@ -8,10 +8,18 @@ Pronoun Mod uses the `/pronouns` command for all player interaction.
 
 
 ### set
+
+#### Anyhthing input method
 ```
 pronouns set <pronouns>
 ```
 Sets the executor's pronouns to be displayed. This is stored in the world data.
+
+#### Subjective-objective input method
+```
+pronouns set <subjective> <objective>
+```
+Server operators may also configure the mod to use this input method. Sets the executor's pronouns to the subjecive and objective arguements, separated by a slash. Example: `pronouns set they them` -> `(they/them)`, Entries must be on a configured pronoun whitelist.
 
 ### clear
 ```
@@ -29,8 +37,19 @@ Available to permission level 1 and above. Moderator tool to set any player's pr
 ```
 pronouns clearother <player>
 ```
-
 Available to permission level 1 and above. Moderator tool to clear any player's pronouns.
+
+### show
+```
+pronouns show <tablist/chat/all>
+```
+Enables pronoun displays locally for the executor in the selected location.
+
+### hide
+```
+pronouns hide <tablist/chat/all>
+```
+Disables pronoun displays locally for the executor in the selected location.
 
 ## Features
 ### Current
